@@ -43,6 +43,8 @@ More on the shelf:
 <br><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/title-activity-dark.svg"><img src="assets/title-activity-light.svg" width="100%" alt="04 Activity"></picture>
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/replay-dark.svg"><img src="assets/replay-light.svg" width="100%" alt="The last year of contributions, replayed day by day"></picture>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/calendar-dark.svg"><img src="assets/calendar-light.svg" width="100%" alt="Contribution calendar for the last year"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/metrics-dark.svg"><img src="assets/metrics-light.svg" width="100%" alt="Commits, pull requests, repositories and most used languages"></picture>

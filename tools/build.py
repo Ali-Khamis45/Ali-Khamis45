@@ -871,6 +871,173 @@ def calendar(stats, t):
     return svg(W, h, body, css, "", title)
 
 
+# ---------------------------------------------------------------- the year, replayed
+
+def replay(stats, t):
+    """The contribution grid, relit day by day by a signal that travels through it."""
+    dark = t is THEMES["dark"]
+    h = 262
+    pitch, size = 15, 12
+    weeks = stats["weeks"][-53:]
+    x0 = (W - (len(weeks) * pitch - (pitch - size))) / 2
+    gy = 126
+    m0, m1, hold, gone = 0.03, 0.87, 0.95, 0.985   # travel starts, travel ends, lights stay, lights out
+
+    base = ""
+    active = []
+    for i, week in enumerate(weeks):
+        for day in week:
+            x, y = x0 + i * pitch, gy + day["weekday"] * pitch
+            base += f'<rect x="{n(x)}" y="{n(y)}" width="{size}" height="{size}" rx="3"/>'
+            if day["contributionCount"]:
+                active.append((day, x, y))
+
+    months = ""
+    last_month, last_i = None, -10
+    for i, week in enumerate(weeks):
+        month = week[0]["date"][5:7]
+        if month != last_month:
+            if last_month is not None and i - last_i >= 3:
+                name = datetime.date(2000, int(month), 1).strftime("%b").upper()
+                months += mono(name, x0 + i * pitch, gy - 10, 9.5, t["mute"], tracking=1)
+                last_i = i
+            last_month = month
+
+    frame = (
+        f'<rect x=".75" y=".75" width="{W - 1.5}" height="{h - 1.5}" rx="20" fill="{t["panel"]}" '
+        f'stroke="{t["line"]}" stroke-width="1.5"/>'
+    )
+    eyebrow = mono("THE YEAR, REPLAYED", 36, 46, 10, t["accent"], 600, tracking=1.4)
+    legend = mono("MORE", W - 36, 88, 9.5, t["mute"], anchor="end", tracking=1)
+    lx = W - 36 - mono_w("MORE", 9.5, 1) - 8 - 5 * 16
+    for k, colour in enumerate(t["heat"]):
+        legend += f'<rect x="{n(lx + k * 16)}" y="78" width="12" height="12" rx="3" fill="{colour}"/>'
+    legend += mono("LESS", lx - 10, 88, 9.5, t["mute"], anchor="end", tracking=1)
+
+    num_size = 42
+    scale = num_size / FACES["display"]["upm"]
+    label_x = 36 + measure(fmt(stats["total"]), "display", num_size) + 10
+    label = sans("contributions", label_x, 92, 13.5, t["soft"])
+
+    def number(value, inner=""):
+        run, _ = glyph_run(fmt(value), "display", num_size)
+        uses = "".join(
+            f'<use href="#n{"c" if ch == "," else ch}" x="{n(gx / scale)}"/>' for ch, gx, d in run
+        )
+        return uses if not inner else inner + uses
+
+    digit_defs = "".join(
+        f'<path id="n{"c" if ch == "," else ch}" d="{FACES["display"]["glyphs"][ch]["d"]}"/>'
+        for ch in "0123456789,"
+    )
+
+    title = f"{fmt(stats['total'])} contributions in the last year, replayed day by day."
+
+    if len(active) < 2:  # nothing to travel through yet: a plain grid
+        lit = "".join(
+            f'<rect x="{n(x)}" y="{n(y)}" width="{size}" height="{size}" rx="3" '
+            f'fill="{t["heat"][LEVELS.get(d["contributionLevel"], 1)]}"/>' for d, x, y in active
+        )
+        body = (
+            frame + eyebrow + legend + months + f'<g fill="{t["heat"][0]}">{base}</g>' + lit
+            + f'<g transform="translate(35 92) scale({scale:.5f})" fill="{t["ink"]}">{number(stats["total"])}</g>' + label
+        )
+        return svg(W, h, body, "", digit_defs, title)
+
+    # the route: every active day, in date order
+    pts = [(x + size / 2, y + size / 2) for _, x, y in active]
+    dist = [0.0]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dist.append(dist[-1] + math.hypot(bx - ax, by - ay))
+    total = dist[-1]
+    at = [m0 + (m1 - m0) * d / total for d in dist]   # when the signal reaches each day
+    dur = min(36.0, max(18.0, total / 150 / (m1 - m0)))
+    route = "M" + "L".join(f"{n(x)} {n(y)}" for x, y in pts)
+
+    def anim(attr, values, times, mode=""):
+        return (
+            f'<animate attributeName="{attr}" dur="{dur:.1f}s" repeatCount="indefinite"{mode} '
+            f'values="{";".join(str(v) for v in values)}" keyTimes="{";".join(f"{k:.5f}" for k in times)}"/>'
+        )
+
+    discrete = ' calcMode="discrete"'
+    lit = rings = ""
+    for (day, x, y), a in zip(active, at):
+        colour = t["heat"][max(LEVELS.get(day["contributionLevel"], 1), 1)]
+        flash = "#ffffff" if dark else t["accent"]
+        lit += (
+            f'<rect x="{n(x)}" y="{n(y)}" width="{size}" height="{size}" rx="3" fill="{colour}">'
+            + anim("opacity", [0, 0, 1, 1, 0, 0], [0, a, a + 0.003, hold, gone, 1])
+            + anim("fill", [flash, flash, colour, colour], [0, a, a + 0.035, 1])
+            + "</rect>"
+        )
+        rings += (
+            f'<circle cx="{n(x + size / 2)}" cy="{n(y + size / 2)}" r="4" opacity="0">'
+            + anim("r", [4, 4, 18, 18], [0, a, a + 0.035, 1])
+            + anim("opacity", [0, 0, 0.9, 0, 0], [0, a, a + 0.0005, a + 0.035, 1])
+            + "</circle>"
+        )
+
+    def trail(length, width, opacity):
+        return (
+            f'<path d="{route}" fill="none" stroke="{t["accent"]}" stroke-width="{width}" stroke-opacity="{opacity}" '
+            f'stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{length} {n(total + length + 20)}" '
+            f'stroke-dashoffset="{length + 4}">'
+            + anim("stroke-dashoffset", [length + 4, length + 4, n(length - total), n(-total - 8), n(-total - 8)],
+                   [0, m0, m1, m1 + 0.03, 1])
+            + "</path>"
+        )
+
+    head_colour = "#ffffff" if dark else "#284b63"
+    head = (
+        '<g opacity="0">'
+        + anim("opacity", [0, 1, 1, 0, 0], [0, m0, m1, m1 + 0.02, 1])
+        + f'<circle r="10" fill="{t["accent"]}" opacity=".22"/><circle r="6" fill="{t["accent"]}" opacity=".3"/>'
+        + f'<circle r="3.4" fill="{head_colour}"/>'
+        + f'<animateMotion dur="{dur:.1f}s" repeatCount="indefinite" calcMode="linear" path="{route}" '
+        + f'keyPoints="0;0;1;1" keyTimes="0;{m0};{m1};1"/>'
+        + "</g>"
+    )
+
+    # the counter and the date tick over as each day is reached
+    counts, dates = "", ""
+    running = 0
+    states = [(0, None, 0.0)]
+    for (day, _, _), a in zip(active, at):
+        running += day["contributionCount"]
+        states.append((running, day["date"], a))
+    states[-1] = (stats["total"], states[-1][1], states[-1][2])
+    for k, (value, date, a) in enumerate(states):
+        last = k == len(states) - 1
+        if k == 0:
+            show = anim("opacity", [1, 0], [0, states[1][2]], discrete)
+        elif last:
+            show = anim("opacity", [0, 1], [0, a], discrete)
+        else:
+            show = anim("opacity", [0, 1, 0], [0, a, states[k + 1][2]], discrete)
+        counts += f'<g opacity="{1 if last else 0}">{number(value, show)}</g>'
+        if date:
+            stamp = datetime.date.fromisoformat(date).strftime("%a %d %b %Y").upper()
+            dates += (
+                f'<text x="{W - 36}" y="46" text-anchor="end" textLength="{n(mono_w(stamp, 10, 1.4))}" '
+                f'opacity="{1 if last else 0}">{show}{stamp}</text>'
+            )
+
+    body = (
+        frame + eyebrow + legend + months
+        + f'<g fill="{t["heat"][0]}">{base}</g>'
+        + f'<path d="{route}" fill="none" stroke="{t["accent"]}" stroke-opacity="{".16" if dark else ".22"}" '
+        + 'stroke-width="1" stroke-linejoin="round"/>'
+        + lit
+        + trail(120, 2, ".4") + trail(46, 2.6, ".95")
+        + f'<g fill="none" stroke="{t["accent"]}" stroke-width="1.5">{rings}</g>'
+        + head
+        + f'<g transform="translate(35 92) scale({scale:.5f})" fill="{t["ink"]}">{counts}</g>' + label
+        + f'<g font-family="{MONO}" font-size="10" fill="{t["soft"]}">{dates}</g>'
+    )
+    return svg(W, h, body, "", digit_defs, title)
+
+
 # ---------------------------------------------------------------- numbers and languages
 
 def metrics(stats, t):
@@ -1006,6 +1173,7 @@ def main():
         for i, project in enumerate(CFG["projects"], 1):
             write(f"project-{i:02d}-{name}.svg", project_card(i, project, stats, t))
         write(f"stack-{name}.svg", stack(t))
+        write(f"replay-{name}.svg", replay(stats, t))
         write(f"calendar-{name}.svg", calendar(stats, t))
         write(f"metrics-{name}.svg", metrics(stats, t))
         for i, link in enumerate(CFG["links"]):
