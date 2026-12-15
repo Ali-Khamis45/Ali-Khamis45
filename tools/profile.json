@@ -1,0 +1,106 @@
+{
+  "login": "Ali-Khamis45",
+  "name": "Ali Khamis",
+  "eyebrow": "FULL-STACK DEVELOPER  /  AI ENGINEER",
+  "status": "Open to internships, freelance & collaborations",
+  "school": "E-JUST  ·  EGYPT-JAPAN UNIVERSITY OF SCIENCE AND TECHNOLOGY",
+  "tagline": "Building intelligent systems for the real world.",
+  "typed": [
+    "building intelligent software",
+    "models that predict, products that ship",
+    "LLMs, RAG and computer vision",
+    "full-stack with Python, C# and TypeScript"
+  ],
+  "links": [
+    { "slug": "portfolio", "label": "Portfolio", "icon": "globe", "primary": true, "url": "https://alikhamiscv.vercel.app" },
+    { "slug": "linkedin", "label": "LinkedIn", "icon": "linkedin", "url": "https://www.linkedin.com/in/ali-mohammed-khamis/" },
+    { "slug": "email", "label": "Email", "icon": "mail", "url": "mailto:alikhamis.work@gmail.com" },
+    { "slug": "resume", "label": "Résumé", "icon": "doc", "url": "https://alikhamiscv.vercel.app/src/pdf/Ali-Khamis-Resume.pdf" }
+  ],
+  "sections": [
+    { "slug": "about", "title": "About", "note": "who I am" },
+    { "slug": "work", "title": "Selected work", "note": "six projects" },
+    { "slug": "stack", "title": "Tech stack", "note": "the tools I build with" },
+    { "slug": "activity", "title": "Activity", "note": "the last twelve months" },
+    { "slug": "contact", "title": "Get in touch", "note": "let's build something together" }
+  ],
+  "projects": [
+    {
+      "repo": "we-s2s-finalproject",
+      "title": "Speech Confidence Coach",
+      "text": "A native speech-to-speech AI coach, built for WE (Telecom Egypt). It hears blocks, repetitions and pacing in the audio itself, next to a RAG path that cites its sources. Runs offline.",
+      "tags": ["Python", "FastAPI", "Moshi S2S", "Whisper", "RAG", "React"],
+      "language": "Python"
+    },
+    {
+      "repo": "ragweproj",
+      "title": "EngineerOS",
+      "text": "Grounded question answering over your own textbook PDFs. Every claim is cited to a real page, or it says \"not in the textbook\" instead of guessing.",
+      "tags": ["Python", "FastAPI", "RAG", "React 19", "TypeScript"],
+      "language": "Python"
+    },
+    {
+      "repo": "studyHelper",
+      "title": "AI Study OS: Mentor",
+      "text": "AI-generated learning roadmaps, an energy-aware daily planner, a mentor chat and adaptive quizzes, all routed through one provider-agnostic AI pipeline on local models.",
+      "tags": ["ASP.NET Core", "Next.js", "PostgreSQL", "Ollama", "CQRS"],
+      "language": "C#"
+    },
+    {
+      "repo": "CSE-429-Computer-Vision-and-Pattern-Recognition-Fall-2026-FinalProject",
+      "title": "Detecting AI Images with CLIP",
+      "text": "A real-vs-fake image detector trained on one generator and tested on eight. A frozen CLIP ViT-L/14 with a light classifier, after UnivFD. A two-person course project.",
+      "tags": ["PyTorch", "CLIP", "LoRA", "Grad-CAM"],
+      "language": "Python"
+    },
+    {
+      "repo": "Quran-Reminder-App",
+      "title": "Quran Island",
+      "text": "A small glass island at the top of the Windows desktop: the time, what is playing, and every few minutes an ayah or dhikr in Arabic with its English meaning.",
+      "tags": ["Python", "PySide6", "WinRT", "Desktop"],
+      "language": "Python"
+    },
+    {
+      "repo": "remotecontroltoyourpc",
+      "title": "Phone Remote",
+      "text": "Control a Windows PC from your phone's browser over your own Wi-Fi: media keys, touchpad, keyboard and a live screen. No app, no account, no cloud.",
+      "tags": ["Python", "FastAPI", "WebSockets", "PyAutoGUI"],
+      "language": "Python"
+    }
+  ],
+  "stack": [
+    {
+      "title": ["Languages &", "front end"],
+      "items": [
+        ["Python", "python"], ["C#", "csharp"], ["TypeScript", "typescript"], ["JavaScript", "javascript"],
+        ["HTML", "html5"], ["CSS", "css"], ["React", "react"], ["Next.js", "nextdotjs"],
+        ["Angular", "angular"], ["Tailwind CSS", "tailwindcss"], ["Flutter", "flutter"]
+      ]
+    },
+    {
+      "title": ["Back end", "& data"],
+      "items": [
+        ["ASP.NET Core", "dotnet"], ["FastAPI", "fastapi"], ["Node.js", "nodedotjs"], ["PostgreSQL", "postgresql"],
+        ["SQL Server", "microsoftsqlserver"], ["MongoDB", "mongodb"], ["Docker", "docker"]
+      ]
+    },
+    {
+      "title": ["AI & machine", "learning"],
+      "items": [
+        ["PyTorch", "pytorch"], ["TensorFlow", "tensorflow"], ["scikit-learn", "scikitlearn"], ["Pandas", "pandas"],
+        ["OpenCV", "opencv"], ["Ollama", "ollama"], ["RAG", null], ["Whisper", null], ["Computer Vision", null]
+      ]
+    },
+    {
+      "title": ["Tools &", "design"],
+      "items": [
+        ["Git", "git"], ["GitHub", "github"], ["Figma", "figma"], ["Photoshop", "adobephotoshop"],
+        ["Illustrator", "adobeillustrator"]
+      ]
+    }
+  ],
+  "languages": {
+    "exclude": ["Jupyter Notebook"],
+    "top": 6
+  }
+}
